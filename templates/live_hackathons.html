@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block title %}Live Hackathons - HackHub{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="display-4 fw-bold text-gradient">Live Hackathons</h1>
+                <button id="refreshBtn" class="btn btn-primary">
+                    <i class="fas fa-sync-alt"></i> Refresh Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <div class="stat-number" id="totalHackathons">0</div>
+                    <div class="stat-label">Total Hackathons</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <div class="stat-number" id="activeHackathons">0</div>
+                    <div class="stat-label">Active Now</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <div class="stat-number" id="upcomingHackathons">0</div>
+                    <div class="stat-label">Upcoming</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <div class="stat-number" id="platformCount">0</div>
+                    <div class="stat-label">Platforms</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Filter by Platform</h5>
+                    <div class="btn-group-vertical w-100" role="group">
+                        <input type="radio" class="btn-check" name="platform" id="platform-all" value="" checked>
+                        <label class="btn btn-outline-primary" for="platform-all">All Platforms</label>
+                        
+                        <input type="radio" class="btn-check" name="platform" id="platform-devpost" value="Devpost">
+                        <label class="btn btn-outline-primary" for="platform-devpost">Devpost</label>
+                        
+                        <input type="radio" class="btn-check" name="platform" id="platform-hackerearth" value="HackerEarth">
+                        <label class="btn btn-outline-primary" for="platform-hackerearth">HackerEarth</label>
+                        
+                        <input type="radio" class="btn-check" name="platform" id="platform-mlh" value="Major League Hacking">
+                        <label class="btn btn-outline-primary" for="platform-mlh">MLH</label>
+                        
+                        <input type="radio" class="btn-check" name="platform" id="platform-desfolio" value="Desfolio">
+                        <label class="btn btn-outline-primary" for="platform-desfolio">Desfolio</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Filter by Theme</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <button class="btn btn-outline-secondary theme-filter w-100 mb-2 active" data-theme="">All Themes</button>
+                            <button class="btn btn-outline-secondary theme-filter w-100 mb-2" data-theme="AI">AI/ML</button>
+                            <button class="btn btn-outline-secondary theme-filter w-100 mb-2" data-theme="Web">Web Development</button>
+                            <button class="btn btn-outline-secondary theme-filter w-100 mb-2" data-theme="Mobile">Mobile</button>
+                        </div>
+                        <div class="col-md-6">
+                            <button class="btn btn-outline-secondary theme-filter w-100 mb-2" data-theme="FinTech">FinTech</button>
+                            <button class="btn btn-outline-secondary theme-filter w-100 mb-2" data-theme="Healthcare">Healthcare</button>
+                            <button class="btn btn-outline-secondary theme-filter w-100 mb-2" data-theme="Climate">Climate</button>
+                            <button class="btn btn-outline-secondary theme-filter w-100 mb-2" data-theme="Social Impact">Social Impact</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loadingState" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading hackathons...</span>
+        </div>
+        <p class="mt-3">Fetching latest hackathons...</p>
+    </div>
+
+    <!-- Hackathons Grid -->
+    <div id="hackathonsGrid" class="row" style="display: none;">
+        <!-- Hackathon cards will be populated by JavaScript -->
+    </div>
+
+    <!-- No Results State -->
+    <div id="noResults" class="text-center py-5" style="display: none;">
+        <div class="mb-3">
+            <i class="fas fa-search fa-3x text-muted"></i>
+        </div>
+        <h4>No hackathons found</h4>
+        <p class="text-muted">Try adjusting your filters or check back later for new hackathons.</p>
+        <button id="clearFilters" class="btn btn-outline-primary">Clear Filters</button>
+    </div>
+</div>
+
+<!-- Hackathon Card Template -->
+<script id="hackathon-card-template" type="text/template">
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="card hackathon-card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="badge bg-primary platform-badge">{platform}</span>
+                <span class="badge status-badge {statusClass}">{status}</span>
+            </div>
+            <div class="card-body">
+                <h5 class="card-title">{title}</h5>
+                <p class="card-text text-muted">{description}</p>
+
+                <div class="hackathon-details">
+                    <div class="detail-item">
+                        <i class="fas fa-map-marker-alt text-muted"></i>
+                        <span>{location}</span>
+                    </div>
+
+                    <div class="detail-item" style="display: {dateDisplay};">
+                        <i class="fas fa-calendar text-muted"></i>
+                        <span>{dateRange}</span>
+                    </div>
+
+                    <div class="detail-item" style="display: {prizeDisplay};">
+                        <i class="fas fa-trophy text-muted"></i>
+                        <span>{prizePool}</span>
+                    </div>
+                </div>
+
+                <div class="themes mt-3" style="display: {themesDisplay};">
+                    {themeBadges}
+                </div>
+            </div>
+            <div class="card-footer">
+                <div class="d-grid gap-2">
+                    <a href="/hackathon/{id}" class="btn btn-outline-primary">
+                        <i class="fas fa-info-circle"></i> View Details
+                    </a>
+                    <a href="{registrationUrl}" target="_blank" class="btn btn-primary">
+                        <i class="fas fa-external-link-alt"></i> Register on {platform}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</script>
+
+<style>
+.stat-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: var(--bs-primary);
+}
+
+.stat-label {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.hackathon-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.hackathon-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+.platform-badge {
+    font-size: 0.75rem;
+}
+
+.status-badge.bg-success {
+    background-color: #28a745 !important;
+}
+
+.status-badge.bg-warning {
+    background-color: #ffc107 !important;
+    color: #000 !important;
+}
+
+.status-badge.bg-secondary {
+    background-color: #6c757d !important;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.detail-item i {
+    width: 20px;
+    margin-right: 8px;
+}
+
+.themes .badge {
+    margin-right: 0.25rem;
+    margin-bottom: 0.25rem;
+}
+
+.theme-filter.active {
+    background-color: #0d6efd !important;
+    color: white !important;
+    border-color: #0d6efd !important;
+}
+
+.theme-filter:hover {
+    background-color: #0a58ca;
+    color: white;
+    border-color: #0a58ca;
+}
+
+.btn-check:checked + .btn {
+    background-color: var(--bs-primary);
+    border-color: var(--bs-primary);
+}
+</style>
+
+<script src="{{ url_for('static', filename='js/live-hackathons.js') }}"></script>
+{% endblock %}

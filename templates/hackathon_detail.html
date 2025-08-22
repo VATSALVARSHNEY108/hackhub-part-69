@@ -1,0 +1,427 @@
+{% extends "base.html" %}
+
+{% block title %}{{ hackathon.title }} - HackHub{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Back Button -->
+    <div class="row mb-3">
+        <div class="col-12">
+            <a href="{{ url_for('live_hackathons') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Live Hackathons
+            </a>
+        </div>
+    </div>
+
+    <!-- Hackathon Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card hackathon-header-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="badge bg-primary platform-badge me-2">{{ hackathon.platform }}</span>
+                                <span class="badge status-badge {% if hackathon.status == 'active' %}bg-success{% elif hackathon.status == 'upcoming' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                                    {{ hackathon.status.upper() }}
+                                </span>
+                            </div>
+                            <h1 class="display-5 fw-bold text-gradient mb-3">{{ hackathon.title }}</h1>
+                            {% if hackathon.description %}
+                                <p class="lead text-muted">{{ hackathon.description }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="text-end">
+                            <a href="{{ hackathon.registration_url }}" target="_blank" class="btn btn-primary btn-lg">
+                                <i class="fas fa-external-link-alt"></i> Register Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Details -->
+    <div class="row">
+        <!-- Left Column - Main Info -->
+        <div class="col-lg-8">
+            <!-- Event Details -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-calendar-alt text-primary"></i> Event Details
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="detail-item mb-3">
+                                <strong>Start Date:</strong>
+                                <div class="text-muted">
+                                    {% if hackathon.start_date %}
+                                        {{ hackathon.start_date[:10] if hackathon.start_date else 'TBD' }}
+                                    {% else %}
+                                        TBD
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="detail-item mb-3">
+                                <strong>Location:</strong>
+                                <div class="text-muted">
+                                    <i class="fas fa-map-marker-alt"></i> {{ hackathon.location or 'Virtual' }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="detail-item mb-3">
+                                <strong>End Date:</strong>
+                                <div class="text-muted">
+                                    {% if hackathon.end_date %}
+                                        {{ hackathon.end_date[:10] if hackathon.end_date else 'TBD' }}
+                                    {% else %}
+                                        TBD
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="detail-item mb-3">
+                                <strong>Max Team Size:</strong>
+                                <div class="text-muted">
+                                    <i class="fas fa-users"></i> {{ hackathon.max_team_size or 4 }} members
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Themes/Categories -->
+            {% if hackathon.themes %}
+                {% set themes_list = hackathon.themes|fromjson if hackathon.themes is string else hackathon.themes %}
+                {% if themes_list and themes_list|length > 0 %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h4 class="mb-0">
+                            <i class="fas fa-tags text-primary"></i> Themes & Categories
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="themes-container">
+                            {% for theme in themes_list %}
+                                <span class="badge bg-light text-dark theme-tag">{{ theme }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            {% endif %}
+
+            <!-- Prize Information -->
+            {% if hackathon.prize_pool %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-trophy text-warning"></i> Prizes
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="prize-info">
+                        <div class="text-center">
+                            <div class="prize-amount">{{ hackathon.prize_pool }}</div>
+                            <div class="text-muted">Total Prize Pool</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Platform Info -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-globe text-primary"></i> Platform Information
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="detail-item mb-3">
+                                <strong>Hosted by:</strong>
+                                <div class="text-muted">{{ hackathon.platform }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="detail-item mb-3">
+                                <strong>Registration:</strong>
+                                <div>
+                                    <a href="{{ hackathon.registration_url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-external-link-alt"></i> Visit Platform
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column - Actions & Info -->
+        <div class="col-lg-4">
+            <!-- Quick Actions -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ hackathon.registration_url }}" target="_blank" class="btn btn-primary">
+                            <i class="fas fa-sign-in-alt"></i> Register for Hackathon
+                        </a>
+                        <button class="btn btn-outline-secondary" onclick="shareHackathon()">
+                            <i class="fas fa-share-alt"></i> Share Hackathon
+                        </button>
+                        <a href="{{ url_for('register') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-users"></i> Find Team Members
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hackathon Stats -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Event Stats</h5>
+                </div>
+                <div class="card-body">
+                    <div class="stat-item">
+                        <div class="stat-label">Teams Formed</div>
+                        <div class="stat-value">{{ hackathon.team_count or 0 }}</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Status</div>
+                        <div class="stat-value">
+                            <span class="badge {% if hackathon.status == 'active' %}bg-success{% elif hackathon.status == 'upcoming' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                                {{ hackathon.status.upper() }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Get Help -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Need Help?</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">Get AI-powered advice for this hackathon</p>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-info btn-sm" onclick="getHackathonAdvice('team-formation')">
+                            <i class="fas fa-users"></i> Team Formation Tips
+                        </button>
+                        <button class="btn btn-outline-info btn-sm" onclick="getHackathonAdvice('project-ideas')">
+                            <i class="fas fa-lightbulb"></i> Project Ideas
+                        </button>
+                        <button class="btn btn-outline-info btn-sm" onclick="getHackathonAdvice('technical-tips')">
+                            <i class="fas fa-code"></i> Technical Tips
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AI Assistant Modal -->
+<div class="modal fade" id="aiAdviceModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">AI Assistant</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="aiAdviceContent">
+                    <div class="text-center">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Getting advice...</span>
+                        </div>
+                        <p class="mt-2">Getting personalized advice...</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.hackathon-header-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+}
+
+.platform-badge {
+    font-size: 0.8rem;
+    padding: 0.5rem 1rem;
+}
+
+.status-badge {
+    font-size: 0.75rem;
+    padding: 0.4rem 0.8rem;
+}
+
+.detail-item strong {
+    color: #495057;
+    font-weight: 600;
+}
+
+.themes-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.theme-tag {
+    font-size: 0.9rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid #dee2e6;
+    border-radius: 20px;
+}
+
+.prize-amount {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #ffc107;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.stat-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.stat-item:last-child {
+    border-bottom: none;
+}
+
+.stat-label {
+    font-weight: 500;
+    color: #6c757d;
+}
+
+.stat-value {
+    font-weight: 600;
+    color: #495057;
+}
+
+.card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+.card-header {
+    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+    border-bottom: 1px solid #e9ecef;
+    border-radius: 12px 12px 0 0 !important;
+}
+</style>
+
+<script>
+function shareHackathon() {
+    if (navigator.share) {
+        navigator.share({
+            title: '{{ hackathon.title }}',
+            text: 'Check out this hackathon: {{ hackathon.title }}',
+            url: window.location.href
+        });
+    } else {
+        // Fallback - copy URL to clipboard
+        navigator.clipboard.writeText(window.location.href).then(() => {
+            alert('Hackathon URL copied to clipboard!');
+        });
+    }
+}
+
+async function getHackathonAdvice(adviceType) {
+    const modal = new bootstrap.Modal(document.getElementById('aiAdviceModal'));
+    const contentDiv = document.getElementById('aiAdviceContent');
+    
+    modal.show();
+    
+    // Reset content
+    contentDiv.innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Getting advice...</span>
+            </div>
+            <p class="mt-2">Getting personalized advice...</p>
+        </div>
+    `;
+    
+    try {
+        const hackathonTitle = '{{ hackathon.title }}';
+        const hackathonThemes = {{ hackathon.themes|tojson if hackathon.themes else '[]' }};
+        
+        let query = '';
+        switch(adviceType) {
+            case 'team-formation':
+                query = `I'm participating in "${hackathonTitle}". Can you give me specific advice on team formation and finding the right teammates?`;
+                break;
+            case 'project-ideas':
+                query = `I'm joining "${hackathonTitle}" with themes ${hackathonThemes.join(', ')}. Can you suggest some innovative project ideas that would work well for this hackathon?`;
+                break;
+            case 'technical-tips':
+                query = `I'm participating in "${hackathonTitle}". Can you give me technical tips and best practices for building a successful hackathon project?`;
+                break;
+        }
+        
+        const response = await fetch('/api/ai-help', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ query: query })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            contentDiv.innerHTML = `
+                <div class="ai-response">
+                    <div class="alert alert-info">
+                        <i class="fas fa-robot"></i> <strong>AI Assistant:</strong>
+                    </div>
+                    <div class="response-content">${data.response.replace(/\n/g, '<br>')}</div>
+                </div>
+            `;
+        } else {
+            contentDiv.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle"></i> Sorry, I couldn't get advice right now. Please try again later.
+                </div>
+            `;
+        }
+    } catch (error) {
+        contentDiv.innerHTML = `
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle"></i> Error getting advice. Please try again.
+            </div>
+        `;
+    }
+}
+</script>
+{% endblock %}

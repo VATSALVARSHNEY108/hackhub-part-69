@@ -1,0 +1,347 @@
+{% extends "base.html" %}
+
+{% block title %}Hackathons - HackHub{% endblock %}
+
+{% block content %}
+<div class="hackathons-section">
+    <div class="container">
+        <div class="section-header">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1><i class="fas fa-trophy"></i> Hackathons</h1>
+                    <p class="lead">Discover exciting hackathons and showcase your team's potential</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addHackathonModal">
+                        <i class="fas fa-plus"></i> Add Hackathon
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        {% if hackathons %}
+            <div class="hackathons-grid">
+                <div class="row g-4">
+                    {% for hackathon in hackathons %}
+                    <div class="col-lg-6 col-xl-4">
+                        <div class="hackathon-card">
+                            <div class="hackathon-header">
+                                <div class="hackathon-theme">
+                                    {% if hackathon.theme %}
+                                        <span class="theme-badge">{{ hackathon.theme }}</span>
+                                    {% endif %}
+                                </div>
+                                <h4>{{ hackathon.name }}</h4>
+                                <p class="hackathon-description">{{ hackathon.description[:120] }}{% if hackathon.description|length > 120 %}...{% endif %}</p>
+                            </div>
+                            
+                            <div class="hackathon-details">
+                                <div class="detail-row">
+                                    <div class="detail-item">
+                                        <i class="fas fa-calendar"></i>
+                                        <div>
+                                            <strong>Start Date</strong>
+                                            <span>{{ hackathon.start_date.strftime('%b %d, %Y') if hackathon.start_date else 'TBA' }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="detail-row">
+                                    <div class="detail-item">
+                                        <i class="fas fa-clock"></i>
+                                        <div>
+                                            <strong>Duration</strong>
+                                            <span>
+                                                {% if hackathon.start_date and hackathon.end_date %}
+                                                    {{ (hackathon.end_date - hackathon.start_date).days }} days
+                                                {% else %}
+                                                    TBA
+                                                {% endif %}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                {% if hackathon.location %}
+                                <div class="detail-row">
+                                    <div class="detail-item">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        <div>
+                                            <strong>Location</strong>
+                                            <span>{{ hackathon.location }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                
+                                {% if hackathon.prize_pool %}
+                                <div class="detail-row">
+                                    <div class="detail-item">
+                                        <i class="fas fa-trophy"></i>
+                                        <div>
+                                            <strong>Prize Pool</strong>
+                                            <span>{{ hackathon.prize_pool }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                
+                                <div class="detail-row">
+                                    <div class="detail-item">
+                                        <i class="fas fa-users"></i>
+                                        <div>
+                                            <strong>Max Team Size</strong>
+                                            <span>{{ hackathon.max_team_size }} members</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                {% if hackathon.registration_deadline %}
+                                <div class="detail-row">
+                                    <div class="detail-item">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                        <div>
+                                            <strong>Registration Deadline</strong>
+                                            <span>{{ hackathon.registration_deadline.strftime('%b %d, %Y') }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="hackathon-stats">
+                                <div class="stat-item">
+                                    <span class="stat-number">{{ hackathon.teams|length }}</span>
+                                    <span class="stat-label">Teams Registered</span>
+                                </div>
+                                {% if hackathon.teams %}
+                                <div class="stat-item">
+                                    <span class="stat-number">{{ hackathon.teams|sum(attribute='participants')|length }}</span>
+                                    <span class="stat-label">Participants</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="hackathon-actions">
+                                {% if hackathon.website_url %}
+                                <a href="{{ hackathon.website_url }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-external-link-alt"></i> Visit Website
+                                </a>
+                                {% endif %}
+                                <button class="btn btn-primary btn-sm" onclick="getHackathonAdvice('{{ hackathon.id }}', '{{ hackathon.name }}', '{{ hackathon.theme or '' }}')">
+                                    <i class="fas fa-robot"></i> Get AI Tips
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <h3>No Hackathons Listed</h3>
+                <p>Start by adding hackathons that your teams can participate in. This helps with better team formation and project planning.</p>
+                <button class="btn btn-primary btn-lg" data-bs-toggle="modal" data-bs-target="#addHackathonModal">
+                    <i class="fas fa-plus"></i> Add Your First Hackathon
+                </button>
+                
+                <div class="hackathon-examples mt-5">
+                    <h4>Popular Hackathon Types</h4>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="example-card">
+                                <i class="fas fa-globe"></i>
+                                <h6>Virtual Hackathons</h6>
+                                <p>Remote collaboration, global participation</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="example-card">
+                                <i class="fas fa-building"></i>
+                                <h6>Corporate Challenges</h6>
+                                <p>Company-sponsored innovation events</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="example-card">
+                                <i class="fas fa-graduation-cap"></i>
+                                <h6>University Events</h6>
+                                <p>Student-focused hackathons and competitions</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+        
+        <div class="hackathon-insights">
+            <div class="row">
+                <div class="col-md-6">
+                    <img src="https://pixabay.com/get/ga8246e31d1bef51efbbae779e9b77a3db1a38c28c83769bca1cc068bdbedc5d680cc6eee5b9365083795288fe42fc753db0c3c2c0747772d0def37614e89c266_1280.jpg" 
+                         alt="Coding competition" class="img-fluid rounded-3 shadow">
+                </div>
+                <div class="col-md-6 d-flex align-items-center">
+                    <div>
+                        <h3>Ready to Compete?</h3>
+                        <p class="lead">Your perfectly matched teams are ready to take on any challenge. With balanced skills and AI-powered project suggestions, success is within reach.</p>
+                        <div class="insight-stats">
+                            <div class="insight-stat">
+                                <strong>85%</strong>
+                                <span>Higher success rate with balanced teams</span>
+                            </div>
+                            <div class="insight-stat">
+                                <strong>3x</strong>
+                                <span>More innovative solutions</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Hackathon Modal -->
+<div class="modal fade" id="addHackathonModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-plus"></i> Add New Hackathon</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addHackathonForm">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="form-group">
+                                <label for="hackathonName">Hackathon Name</label>
+                                <input type="text" class="form-control" id="hackathonName" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="hackathonTheme">Theme</label>
+                                <input type="text" class="form-control" id="hackathonTheme" placeholder="e.g., AI, Web3, HealthTech">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="hackathonDescription">Description</label>
+                        <textarea class="form-control" id="hackathonDescription" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="startDate">Start Date</label>
+                                <input type="datetime-local" class="form-control" id="startDate" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="endDate">End Date</label>
+                                <input type="datetime-local" class="form-control" id="endDate" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="hackathonLocation">Location</label>
+                                <input type="text" class="form-control" id="hackathonLocation" placeholder="City or 'Virtual'">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="prizePool">Prize Pool</label>
+                                <input type="text" class="form-control" id="prizePool" placeholder="e.g., $10,000">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="maxTeamSize">Max Team Size</label>
+                                <select class="form-select" id="maxTeamSize">
+                                    <option value="2">2 members</option>
+                                    <option value="3">3 members</option>
+                                    <option value="4" selected>4 members</option>
+                                    <option value="5">5 members</option>
+                                    <option value="6">6 members</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="registrationDeadline">Registration Deadline</label>
+                                <input type="datetime-local" class="form-control" id="registrationDeadline">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="websiteUrl">Website URL</label>
+                        <input type="url" class="form-control" id="websiteUrl" placeholder="https://hackathon-website.com">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="addHackathon()">
+                    <i class="fas fa-plus"></i> Add Hackathon
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function getHackathonAdvice(hackathonId, hackathonName, theme) {
+    let message = `I'm planning to participate in ${hackathonName}`;
+    if (theme) {
+        message += ` which focuses on ${theme}`;
+    }
+    message += `. Can you give me advice on team formation, project ideas, and success strategies?`;
+    
+    window.sendAIMessage(message, {
+        type: 'hackathon_advice',
+        hackathon_id: hackathonId,
+        hackathon_name: hackathonName,
+        theme: theme
+    });
+}
+
+function addHackathon() {
+    // Simple form validation
+    const name = document.getElementById('hackathonName').value;
+    const startDate = document.getElementById('startDate').value;
+    const endDate = document.getElementById('endDate').value;
+    
+    if (!name || !startDate || !endDate) {
+        alert('Please fill in the required fields (Name, Start Date, End Date)');
+        return;
+    }
+    
+    if (new Date(startDate) >= new Date(endDate)) {
+        alert('End date must be after start date');
+        return;
+    }
+    
+    // In a real implementation, this would send data to the server
+    alert('Hackathon added successfully! (This is a demo - in production, this would save to the database)');
+    
+    // Close modal and reset form
+    const modal = bootstrap.Modal.getInstance(document.getElementById('addHackathonModal'));
+    modal.hide();
+    document.getElementById('addHackathonForm').reset();
+}
+</script>
+{% endblock %}

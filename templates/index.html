@@ -1,0 +1,558 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container">
+        <div class="row align-items-center min-vh-100">
+            <div class="col-lg-6">
+                <div class="hero-content">
+                    <h1 class="hero-title">
+                        Build Amazing
+                        <span class="gradient-text">Hackathon Teams</span>
+                        with AI
+                    </h1>
+                    <p class="hero-description">
+                        HackHub uses intelligent algorithms to match participants based on skills, experience, and interests. Create perfectly balanced teams for your next hackathon adventure.
+                    </p>
+
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <div class="stat-number">{{ participant_count }}</div>
+                            <div class="stat-label">Participants</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">{{ team_count }}</div>
+                            <div class="stat-label">Teams Formed</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">{{ hackathon_count }}</div>
+                            <div class="stat-label">Hackathons</div>
+                        </div>
+                    </div>
+
+                    <div class="hero-actions">
+                        <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-user-plus"></i> Join Now
+                        </a>
+                        <a href="{{ url_for('teams') }}" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-eye"></i> View Teams
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-image">
+                    <img src="https://pixabay.com/get/g45640ca8acd1403c85af9cd7e016deb9b5b88f0402025950bdf3dcf9e82fd9733382eb9469ea358a19b649d566d50bea16fa2a70c9aa895778713438e7732fd7_1280.jpg"
+                         alt="Hackathon participants working together" class="img-fluid rounded-4 shadow-lg">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="features-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center mb-5">
+                <h2 class="section-title">Intelligent Team Matching</h2>
+                <p class="section-subtitle">Advanced algorithms create perfect team chemistry</p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h4>AI-Powered Matching</h4>
+                    <p>Smart algorithms analyze skills, experience, and interests to create optimal team compositions.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-balance-scale"></i>
+                    </div>
+                    <h4>Balanced Teams</h4>
+                    <p>Ensure diverse skill sets and experience levels in every team for maximum potential.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h4>Data Insights</h4>
+                    <p>Visualize team compositions, skill distributions, and performance metrics.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h4>AI Assistant</h4>
+                    <p>Get personalized advice on team formation and project ideas from our AI assistant.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Live Hackathons Preview Section -->
+<div class="live-hackathons-preview">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center mb-5">
+                <h2 class="section-title">🔥 Active & Upcoming Hackathons</h2>
+                <p class="section-subtitle">Join exciting competitions happening right now</p>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="hackathonsLoading" class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading hackathons...</span>
+            </div>
+            <p class="mt-3">Fetching latest hackathons...</p>
+        </div>
+
+        <!-- Hackathons Grid -->
+        <div id="previewHackathonsGrid" class="row g-4" style="display: none;">
+            <!-- Hackathon cards will be populated by JavaScript -->
+        </div>
+
+        <!-- View All Button -->
+        <div class="row mt-5">
+            <div class="col-12 text-center">
+                <a href="{{ url_for('live_hackathons') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-globe"></i> View All Live Hackathons
+                </a>
+                <a href="{{ url_for('register') }}" class="btn btn-outline-primary btn-lg ms-3">
+                    <i class="fas fa-user-plus"></i> Join as Participant
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <h2 class="section-title text-center mb-5">Team Analytics Dashboard</h2>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="analytics-card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-users"></i> Role Distribution</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="roleChart" width="400" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="analytics-card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-star"></i> Experience Levels</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="experienceChart" width="400" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-12 text-center">
+                <button class="btn btn-primary btn-lg" id="generateTeamsBtn" onclick="generateTeams()">
+                    <i class="fas fa-magic"></i> Generate Teams
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="cta-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center">
+                <h2>Ready to Build Your Dream Team?</h2>
+                <p class="lead">Join thousands of developers, designers, and innovators who trust HackHub for intelligent team formation.</p>
+                <div class="cta-images">
+                    <img src="https://pixabay.com/get/g8b251b50a5023e6434becb7545be92bf534131923b321accb545948f575d57c6db4c4ad6915a5d79cf0e6d9763f23d6d44a9b33dc07d6bca73fabd0109ecc097_1280.jpg"
+                         alt="Diverse tech team" class="cta-img rounded-3">
+                    <img src="https://pixabay.com/get/g6348fcff2b79d927fee27ca16ee2a20bf73e43a1754884b1b42761beaff7cd51043b38c39ab33c817cb2c521e15697d9d537212556c76222ce3a4929a605f571_1280.jpg"
+                         alt="Collaborative coding" class="cta-img rounded-3">
+                </div>
+                <a href="{{ url_for('register') }}" class="btn btn-light btn-lg">
+                    <i class="fas fa-rocket"></i> Get Started Now
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+    // Load dashboard charts
+    loadDashboardCharts();
+
+    // Load preview hackathons
+    loadPreviewHackathons();
+
+    async function loadPreviewHackathons() {
+        try {
+            const response = await fetch('/api/live-hackathons?limit=6');
+            const data = await response.json();
+
+            const loading = document.getElementById('hackathonsLoading');
+            const grid = document.getElementById('previewHackathonsGrid');
+
+            if (data.success && data.hackathons && data.hackathons.length > 0) {
+                displayPreviewHackathons(data.hackathons.slice(0, 6)); // Show max 6 cards
+                loading.style.display = 'none';
+                grid.style.display = 'flex';
+            } else {
+                // Show "no hackathons" state
+                loading.innerHTML = `
+                    <div class="text-center">
+                        <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                        <h4>No active hackathons right now</h4>
+                        <p class="text-muted">Check back soon for new opportunities!</p>
+                        <a href="${"{{ url_for('live_hackathons') }}"}" class="btn btn-outline-primary">
+                            <i class="fas fa-refresh"></i> Refresh Hackathons
+                        </a>
+                    </div>
+                `;
+            }
+        } catch (error) {
+            console.error('Error loading preview hackathons:', error);
+            document.getElementById('hackathonsLoading').innerHTML = `
+                <div class="text-center">
+                    <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                    <h4>Unable to load hackathons</h4>
+                    <p class="text-muted">Please try again later</p>
+                </div>
+            `;
+        }
+    }
+
+    function displayPreviewHackathons(hackathons) {
+        const grid = document.getElementById('previewHackathonsGrid');
+        let html = '';
+
+        hackathons.forEach(hackathon => {
+            const statusClass = getStatusClass(hackathon.status);
+            const dateRange = formatDateRange(hackathon.start_date, hackathon.end_date);
+
+            html += `
+                <div class="col-lg-4 col-md-6">
+                    <div class="card hackathon-card h-100">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span class="badge bg-primary platform-badge">${hackathon.platform || 'Unknown'}</span>
+                            <span class="badge status-badge ${statusClass}">${(hackathon.status || 'active').toUpperCase()}</span>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title">${hackathon.title || 'Untitled Hackathon'}</h5>
+                            <p class="card-text text-muted">${truncateText(hackathon.description || 'No description available', 100)}</p>
+
+                            <div class="hackathon-details">
+                                <div class="detail-item">
+                                    <i class="fas fa-map-marker-alt text-muted"></i>
+                                    <span>${hackathon.location || 'Location TBD'}</span>
+                                </div>
+
+                                ${dateRange ? `
+                                <div class="detail-item">
+                                    <i class="fas fa-calendar text-muted"></i>
+                                    <span>${dateRange}</span>
+                                </div>
+                                ` : ''}
+
+                                ${hackathon.prize_pool ? `
+                                <div class="detail-item">
+                                    <i class="fas fa-trophy text-muted"></i>
+                                    <span>${hackathon.prize_pool}</span>
+                                </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <div class="d-grid gap-2">
+                                <a href="/hackathon/${hackathon.id}" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-info-circle"></i> View Details
+                                </a>
+                                <a href="${hackathon.registration_url || '#'}" target="_blank" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-external-link-alt"></i> Register Now
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        grid.innerHTML = html;
+    }
+
+    function getStatusClass(status) {
+        switch((status || 'active').toLowerCase()) {
+            case 'active': return 'bg-success';
+            case 'upcoming': return 'bg-warning';
+            case 'ended': return 'bg-secondary';
+            default: return 'bg-primary';
+        }
+    }
+
+    function formatDateRange(startDate, endDate) {
+        if (!startDate) return '';
+
+        const start = new Date(startDate);
+        const end = endDate ? new Date(endDate) : null;
+
+        const options = { month: 'short', day: 'numeric' };
+        const startStr = start.toLocaleDateString('en-US', options);
+
+        if (end) {
+            const endStr = end.toLocaleDateString('en-US', options);
+            return `${startStr} - ${endStr}`;
+        }
+
+        return startStr;
+    }
+
+    function truncateText(text, maxLength) {
+        if (text.length <= maxLength) return text;
+        return text.substring(0, maxLength) + '...';
+    }
+</script>
+
+<style>
+.live-hackathons-preview {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    padding: 80px 0;
+}
+
+.hackathon-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.hackathon-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+.platform-badge {
+    font-size: 0.75rem;
+}
+
+.status-badge.bg-success {
+    background-color: #28a745 !important;
+}
+
+.status-badge.bg-warning {
+    background-color: #ffc107 !important;
+    color: #000 !important;
+}
+
+.status-badge.bg-secondary {
+    background-color: #6c757d !important;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.detail-item i {
+    width: 20px;
+    margin-right: 8px;
+}
+
+/* Chat Interface Styles */
+.chat-toggle {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    transition: all 0.3s ease;
+    z-index: 1000;
+}
+
+.chat-toggle:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 25px rgba(0, 0, 0, 0.2);
+}
+
+.chat-interface {
+    position: fixed;
+    bottom: 100px;
+    right: 20px;
+    width: 350px;
+    height: 500px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    display: none;
+    flex-direction: column;
+    z-index: 1001;
+    overflow: hidden;
+}
+
+.chat-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chat-header h5 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.chat-close {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.chat-messages {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    background: #f8f9fa;
+}
+
+.message {
+    margin-bottom: 15px;
+}
+
+.message-content {
+    padding: 12px 16px;
+    border-radius: 18px;
+    max-width: 80%;
+    word-wrap: break-word;
+}
+
+.bot-message .message-content {
+    background: #e9ecef;
+    color: #333;
+}
+
+.user-message .message-content {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    margin-left: auto;
+}
+
+.chat-input {
+    padding: 15px 20px;
+    background: white;
+    border-top: 1px solid #dee2e6;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.chat-input input {
+    flex: 1;
+    border: 1px solid #dee2e6;
+    border-radius: 25px;
+    padding: 10px 15px;
+    outline: none;
+    font-size: 14px;
+}
+
+.chat-input input:focus {
+    border-color: #667eea;
+}
+
+.chat-input button {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease;
+}
+
+.chat-input button:hover {
+    transform: scale(1.1);
+}
+
+.typing-indicator {
+    padding: 12px 16px;
+    background: #e9ecef;
+    border-radius: 18px;
+    max-width: 80%;
+    color: #666;
+    font-style: italic;
+}
+</style>
+{% endblock %}
+
+<!-- AI Chat Interface -->
+<div class="chat-toggle">
+    <i class="fas fa-comment"></i>
+</div>
+
+<div class="chat-interface" id="chatInterface">
+    <div class="chat-header">
+        <h5><i class="fas fa-robot"></i> AI Assistant</h5>
+        <button class="chat-close">&times;</button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+        <div class="message bot-message">
+            <div class="message-content">
+                Hello! I'm your AI assistant. I can help with hackathon advice, programming questions, or just about anything else. What would you like to know?
+            </div>
+        </div>
+    </div>
+    <div class="chat-input">
+        <input type="text" id="chatInput" placeholder="Ask me anything..." autocomplete="off">
+        <button id="sendBtn"><i class="fas fa-paper-plane"></i></button>
+    </div>
+</div>
